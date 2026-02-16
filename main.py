@@ -113,8 +113,9 @@ def answer_question(query: str, rag_assistant: RAGAssistant, cache: ResponseCach
     try:
         answer, search_results = rag_assistant.generate_response(
             query=query,
-            top_k=3,
-            verbose=True
+            top_k=7,
+            verbose=True,
+            source_filter="Python"
         )
         
         # Шаг 3: Сохраняем ответ в кеш

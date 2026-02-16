@@ -102,8 +102,9 @@ class RAGAssistant:
     def generate_response(
         self, 
         query: str, 
-        top_k: int = 3,
-        verbose: bool = True
+        top_k: int = 7,
+        verbose: bool = True,
+        source_filter: Optional[str] = None
     ) -> Tuple[str, List[Tuple[str, str, float]]]:
         """
         Генерирует ответ на запрос пользователя используя RAG.
@@ -118,15 +119,17 @@ class RAGAssistant:
             query: Запрос пользователя
             top_k: Количество документов для поиска
             verbose: Выводить ли детальную информацию о процессе
+            source_filter: Фильтр по источнику (частичное совпадение)
             
         Returns:
             Кортеж (ответ_llm, список_найденных_документов)
         """
         # Шаг 1: Поиск релевантных документов в векторной базе
         if verbose:
-            print(f"\n🔍 Поиск релевантных документов (top_k={top_k})...")
+            filter_info = f" (фильтр: {source_filter})" if source_filter else ""
+            print(f"\n🔍 Поиск релевантных документов (top_k={top_k}){filter_info}...")
         
-        search_results = self.embedding_store.search(query, top_k=top_k)
+        search_results = self.embedding_store.search(query, top_k=top_k, source_filter=source_filter)
         
         if verbose and search_results:
             print(f"\n📚 Найдено {len(search_results)} релевантных фрагментов:")

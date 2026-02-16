@@ -19,6 +19,7 @@
 - ✅ **Локальное векторное хранилище** с ChromaDB
 - ✅ **OpenAI эмбеддинги** для высокого качества поиска
 - ✅ **Семантический поиск** по документам
+- ✅ **Фильтрация по источникам** - поиск только в определенных документах
 - ✅ **Кеширование ответов** для экономии API-запросов
 - ✅ **Простая архитектура** с понятным кодом
 - ✅ **Подробные комментарии** для обучения
@@ -131,7 +132,10 @@ store = EmbeddingStore()
 store.add_documents(documents)
 
 # Поиск релевантных фрагментов
-results = store.search(query, top_k=3)
+results = store.search(query, top_k=7)
+
+# Поиск с фильтром по источнику (частичное совпадение)
+results = store.search(query, top_k=7, source_filter="Python")
 ```
 
 **Используемые технологии:**
@@ -147,14 +151,21 @@ results = store.search(query, top_k=3)
 assistant = RAGAssistant(embedding_store)
 
 # Генерация ответа с RAG
-answer, sources = assistant.generate_response(query)
+answer, sources = assistant.generate_response(query, top_k=7)
+
+# Генерация ответа с фильтром по источнику
+answer, sources = assistant.generate_response(query, top_k=7, source_filter="Python")
 ```
 
 **Процесс RAG:**
-1. Векторный поиск релевантных документов
+1. Векторный поиск релевантных документов (с опциональной фильтрацией по источнику)
 2. Формирование контекста из найденных фрагментов
 3. Создание промпта для LLM
 4. Генерация ответа с учетом контекста
+
+**Параметры поиска:**
+- `top_k=7` - количество документов для контекста (по умолчанию)
+- `source_filter` - фильтр по источнику (частичное совпадение, опционально)
 
 ### Модуль `main.py`
 
@@ -214,13 +225,37 @@ rag_assistant = RAGAssistant(
 ### Изменение параметров поиска
 
 ```python
-# Количество документов для контекста
-answer = assistant.generate_response(query, top_k=5)
+# Количество документов для контекста (по умолчанию 7)
+answer = assistant.generate_response(query, top_k=10)
+
+# Поиск с фильтром по источнику
+answer = assistant.generate_response(query, top_k=7, source_filter="Python")
 
 # Размер чанков
 store = EmbeddingStore()
 store._create_chunks(text, chunk_size=1000, overlap=100)
 ```
+
+### Фильтрация по источникам
+
+Система поддерживает фильтрацию документов по источнику с частичным совпадением:
+
+```python
+# Поиск только в документах, содержащих "Python" в названии источника
+results = store.search(query, top_k=7, source_filter="Python")
+
+# В RAG-ассистенте
+answer = assistant.generate_response(
+    query="Что такое Python?", 
+    top_k=7,
+    source_filter="Python"  # Только документы про Python
+)
+```
+
+Фильтр работает с частичным совпадением и не чувствителен к регистру. Это позволяет:
+- Получать более точные ответы из нужной области знаний
+- Ограничивать поиск определенными категориями документов
+- Улучшать релевантность результатов
 
 ### Использование другой модели эмбеддингов
 
@@ -266,6 +301,7 @@ embedding_store = EmbeddingStore(
 - **Тип**: персистентное хранилище
 - **Метрика**: cosine similarity
 - **Расположение**: ./chroma_db/
+- **Фильтрация**: поддержка фильтрации по метаданным (источник документа)
 
 ### Кеш
 
